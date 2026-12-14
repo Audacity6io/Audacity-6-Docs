@@ -18,6 +18,7 @@
 - [Native Reference (6,829 Natives)](natives.html): Interactive searchable reference for all 6,829 translated GTA VI natives across 55 namespaces (Rust, Lua PascalCase, C++, 64-bit native IDs, confidence tiers).
 - [Audio & Hash Dictionary (37,722 Hashes)](hashes.html): Searchable JOAAT-32 hash dictionary (including 213 Audio/Sound/Radio entries), live JOAAT-32 calculator, and 64-bit `ModelKey` / `audacity6_props.txt` format.
 - [Voices & Speech Reference (160,889 Voices)](voices.html): All 160,889 extracted voice & audio identifiers (`voice_names.txt`) plus 159 ambient speech context lines (`speech_candidates.txt`) with live JOAAT-32 hashes.
+- [Police Animations & Index (135 Curated / 52,417 Index)](animations.html): Curated police, arrest, radio, flashlight, surrender, and document animations from `anim.rpf` (`A6-VCPD/docs/anims-police.md`, commit `3b52ad3`) plus `tools/voice_dict/anim_index.py` for regenerating the local 8.4 MB `mods\a6config\a6_vcpd\anim_index.tsv`.
 - [Crates, Offsets & Hook ABI](architecture.html): Workspace crate architecture, verified `XBOX_SERIES_1_0_2_1` RVAs, and all 22 `AudacityHook.dll` C-ABI exports.
 - [Multiplayer & Server Scripting](multiplayer.html): OneSync `ServerWorld`, `SpatialGrid` AOI, Routing Buckets, FiveM CFX events/StateBags, UDP/BLAKE3/ACE/Opus voice, and client `Net` bridge.
 - [CLI, Tools & Environment Variables](tools.html): `audacity6.exe` subcommands, PowerShell build scripts, Python native/hash generators, `AUDACITY6_*` flags, and hot-reload troubleshooting.

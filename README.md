@@ -26,6 +26,7 @@
 | **Native Reference** | [natives.html](https://audacity6io.github.io/Audacity-6-Docs/natives.html) | Searchable database of **6,829** translated GTA VI natives across **55** namespaces (Rust, Lua, C++) |
 | **Audio & Hash Dictionary** | [hashes.html](https://audacity6io.github.io/Audacity-6-Docs/hashes.html) | **37,722** resolved JOAAT-32 hashes (Audio, Ped, Vehicle, Weapon, Prop, UI) + live JOAAT-32 calculator |
 | **Voices & Speech** | [voices.html](https://audacity6io.github.io/Audacity-6-Docs/voices.html) | **160,889** extracted voice identifiers (`voice_names.txt`) + **159** speech lines (`speech_candidates.txt`) |
+| **Police Animations** | [animations.html](https://audacity6io.github.io/Audacity-6-Docs/animations.html) | **135** curated police clip dictionaries from `anim.rpf` (`A6-VCPD` `3b52ad3`) + local `anim_index.py` guide |
 | **Crates, Offsets & ABI** | [architecture.html](https://audacity6io.github.io/Audacity-6-Docs/architecture.html) | Workspace crates, verified `XBOX_SERIES_1_0_2_1` RVAs, and all **22** `AudacityHook.dll` C-ABI exports |
 | **Multiplayer & Server** | [multiplayer.html](https://audacity6io.github.io/Audacity-6-Docs/multiplayer.html) | OneSync `ServerWorld`, `SpatialGrid`, Routing Buckets, CFX events/StateBags, UDP/BLAKE3/Opus voice |
 | **CLI, Tools & Env Vars** | [tools.html](https://audacity6io.github.io/Audacity-6-Docs/tools.html) | `audacity6.exe` CLI subcommands, PowerShell scripts, native codegen, `AUDACITY6_*` flags |

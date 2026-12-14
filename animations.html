@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Police Animations &amp; anim_index.tsv — Audacity6 Documentation</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="alternate" type="text/markdown" href="llms.txt" title="Audacity6 LLM Index">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="animations" data-bar-title="AUDACITY6 DOCS — ANIMATIONS" data-bar-sub="Curated Police Animations from anim.rpf (1.0.2.1) &amp; 52,417-Dictionary Local anim_index.tsv">
+  <div class="mobile-topbar">
+    <button id="mobileMenuBtn" class="menu-btn" aria-label="Open navigation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="brand-title" style="font-size:15px">ANIMATIONS</span>
+  </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrap">
+      <main class="main-content wide">
+        <section class="hero" style="margin-bottom:18px;padding-bottom:18px">
+          <div>
+            <div class="hero-kicker">A6-VCPD / anim.rpf (1.0.2.1)</div>
+            <h1>Police Animations &amp; Index</h1>
+            <p>
+              Curated GTA VI police, arrest, document-inspection, radio, flashlight, surrender, and search animations
+              carved from <code>anim.rpf</code> (<code>docs/anims-police.md</code> in A6-VCPD, commit <code>3b52ad3</code>),
+              plus instructions for regenerating the full <strong>52,417-dictionary</strong> local index.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-secondary btn-sm" href="natives.html?ns=TASK">TASK Namespace Natives</a>
+              <a class="btn btn-secondary btn-sm" href="natives.html?ns=STREAMING">STREAMING Namespace Natives</a>
+              <a class="btn btn-secondary btn-sm" href="voices.html">Voices &amp; Speech Reference</a>
+            </div>
+          </div>
+        </section>
+
+        <div class="callout warn">
+          <div class="callout-title">In-Game Verification &amp; Local Game Data Policy</div>
+          <p>
+            Dictionary names are carved directly from <code>anim.rpf</code> zlib clip streams and still require an
+            in-game test via <code>REQUEST_ANIM_DICT</code> / <code>TASK_PLAY_ANIM</code>. The full
+            <strong>52,417-dictionary</strong> index lives locally at
+            <code>mods\a6config\a6_vcpd\anim_index.tsv</code> (8.4 MB, <code>Dictionary &rarr; Clips</code>) and is
+            intentionally <strong>not</strong> committed to Git because it contains extracted game data. After a game
+            update, regenerate it with <code>python tools/voice_dict/anim_index.py</code>.
+          </p>
+        </div>
+
+        <div data-tabs>
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="curated">Curated Police Dictionaries</button>
+            <button class="tab-btn" data-tab="rust">Rust Playback &amp; Regeneration</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="curated">
+            <div id="animPills" class="pill-bar" aria-label="Animation categories"></div>
+
+            <div class="toolbar">
+              <input id="animSearch" class="search-input" type="search" placeholder="Search dictionary or clip name (e.g. arrest, policeradio, driverslicense, surrender, flashlight)... (press /)" autocomplete="off">
+              <span id="animStats" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">Loading...</span>
+            </div>
+
+            <div id="animResults"></div>
+          </div>
+
+          <div class="tab-panel" data-panel="rust">
+            <h3>Playing a Carved Animation in Rust (<code>audacity6-sdk</code>)</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <span>Rust — Stream Dictionary &amp; Play Clip</span>
+                <button class="copy-btn" data-copy-target>Copy</button>
+              </div>
+              <pre><code>use audacity6_sdk::prelude::*;
+
+let dict = "ambient@iteminteraction@policeradio@rh@male";
+let clip = "base_buttonheld";
+
+natives::streaming::request_anim_dict(dict);
+if natives::streaming::has_anim_dict_loaded(dict) {
+    natives::task::task_play_anim(
+        me.ped(),
+        dict,
+        clip,
+        8.0,   // blend_in_speed
+        -8.0,  // blend_out_speed
+        -1,    // duration (-1 = full clip)
+        49,    // flags (upper body + allow movement)
+        0.0,   // playback_rate
+        false,
+        false,
+        false,
+    );
+}</code></pre>
+            </div>
+
+            <h3>Regenerating the Full 52,417-Dictionary Index Locally</h3>
+            <p>
+              <code>anim.rpf</code> has an encrypted table of contents, while its individual clip dictionaries are
+              plain zlib streams. Run the carver tool after any GTA VI build update:
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>PowerShell — Rebuild mods\a6config\a6_vcpd\anim_index.tsv</span>
+                <button class="copy-btn" data-copy-target>Copy</button>
+              </div>
+              <pre><code>python tools/voice_dict/anim_index.py</code></pre>
+            </div>
+            <p>
+              Output format (tab-separated, <code>8.4 MB</code>, 52,417 dictionaries):
+              <code>&lt;dictionary_name&gt;\t&lt;clip_1&gt; &lt;clip_2&gt; ...</code>.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer id="bottomBar" class="bottom-bar"></footer>
+  <script src="data/anims-police-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>

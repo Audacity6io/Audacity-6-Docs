@@ -45,6 +45,7 @@
               <tr><td><code>.\build_script.ps1 -Loader</code></td><td><code>Audacity6\</code></td><td>Compiles and deploys <code>audacity6-modloader</code> to <code>mods\a6modloader.dll</code>.</td></tr>
               <tr><td><code>python tools/gen_rust_natives.py</code></td><td><code>Audacity6\</code></td><td>Regenerates all 6,829 Rust/Lua native bindings and <code>docs/natives/natives.json</code> from <code>mods/SDK/inc/natives.h</code>.</td></tr>
               <tr><td><code>python tools/build_hash_dict.py</code></td><td><code>Audacity6\</code></td><td>Rebuilds <code>mods/hash_dictionary.tsv</code> from extracted symbol dictionaries.</td></tr>
+              <tr><td><code>python tools/voice_dict/anim_index.py</code></td><td><code>A6-VCPD\</code></td><td>Carves zlib clip dictionaries from <code>anim.rpf</code> into the local 52,417-dictionary <code>mods\a6config\a6_vcpd\anim_index.tsv</code> (8.4 MB, excluded from Git).</td></tr>
               <tr><td><code>Start_NuiHost.bat</code></td><td>Game root</td><td>Launches the HTML/CSS/JS NUI overlay bridge for <code>audacity6_sdk::Nui</code>.</td></tr>
               <tr><td><code>Start_EventInspector.bat</code></td><td>Game root</td><td>Live event monitor writing session traces to <code>mods/EventInspector_Session.log</code>.</td></tr>
               <tr><td><code>Start_ResourceManager.bat</code></td><td>Game root</td><td>Interactive resource manager UI for loaded scripts and server packages.</td></tr>
