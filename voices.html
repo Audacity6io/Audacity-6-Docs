@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voices &amp; Speech Reference (160,889 Voices) — Audacity6 Documentation</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="voices" data-bar-title="AUDACITY6 DOCS — VOICES &amp; SPEECH" data-bar-sub="160,889 Voice Names (voice_names.txt) &amp; 159 Speech Context Lines (speech_candidates.txt)">
+  <div class="mobile-topbar">
+    <button id="mobileMenuBtn" class="menu-btn" aria-label="Open navigation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="brand-title" style="font-size:15px">VOICES &amp; SPEECH</span>
+  </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrap">
+      <main class="main-content wide">
+        <section class="hero" style="margin-bottom:18px;padding-bottom:18px">
+          <div>
+            <div class="hero-kicker">mods/a6config/a6_vcpd / Voices &amp; Ambient Speech</div>
+            <h1>Voices &amp; Speech Reference</h1>
+            <p>
+              Search all <strong>160,889</strong> extracted GTA VI voice &amp; audio bank identifiers from
+              <code>voice_names.txt</code> alongside <strong>159</strong> ambient speech context lines from
+              <code>speech_candidates.txt</code>, with live JOAAT-32 hashes and Rust native snippets.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-secondary btn-sm" href="natives.html?ns=AUDIO">AUDIO Namespace Natives</a>
+              <a class="btn btn-secondary btn-sm" href="hashes.html">Audio &amp; Hash Dictionary</a>
+            </div>
+          </div>
+        </section>
+
+        <div class="info-strip" style="margin-bottom:20px">
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Ped Voices</div>
+            <div class="info-strip-val rose">24,735</div>
+            <div class="info-strip-sub"><code>a_m_</code>, <code>a_f_</code>, <code>s_m_</code>, <code>_full_01</code></div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Police &amp; Dispatch</div>
+            <div class="info-strip-val">2,091</div>
+            <div class="info-strip-sub">VCPD, dispatch, SWAT, law</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Speech Lines</div>
+            <div class="info-strip-val green">159</div>
+            <div class="info-strip-sub"><code>speech_candidates.txt</code></div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Total Voice Pool</div>
+            <div class="info-strip-val">160,889</div>
+            <div class="info-strip-sub">Live JOAAT-32 per entry</div>
+          </div>
+        </div>
+
+        <div data-tabs>
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="voices">Voice Names (160,889)</button>
+            <button class="tab-btn" data-tab="speech">Speech Context Lines (159)</button>
+            <button class="tab-btn" data-tab="usage">Rust Usage Example</button>
+          </div>
+
+          <!-- Tab 1: Voice Names -->
+          <div class="tab-panel active" data-panel="voices">
+            <div id="voicePills" class="pill-bar" aria-label="Voice categories"></div>
+
+            <div class="toolbar">
+              <input id="voiceSearch" class="search-input" type="search" placeholder="Search voice names (e.g. vcpd, dispatch, lucia, jason, bigshot, full_01, reverb)... (press /)" autocomplete="off">
+              <span id="voiceStats" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">Loading...</span>
+            </div>
+
+            <div class="table-wrap" style="margin-top:0">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Voice / Audio Identifier</th>
+                    <th style="width:130px">JOAAT-32</th>
+                    <th style="width:110px">Category</th>
+                    <th style="width:210px">Quick Copy</th>
+                  </tr>
+                </thead>
+                <tbody id="voiceBody"></tbody>
+              </table>
+            </div>
+            <div id="voicePager" class="pager"></div>
+          </div>
+
+          <!-- Tab 2: Speech Context Lines -->
+          <div class="tab-panel" data-panel="speech">
+            <div class="toolbar">
+              <input id="speechSearch" class="search-input" type="search" placeholder="Filter speech lines (e.g. GENERIC_, COP_, SUSPECT_, OFFICER_DOWN, SHOOT)..." autocomplete="off">
+              <span id="speechStats" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted)">Loading...</span>
+            </div>
+
+            <div class="table-wrap" style="margin-top:0">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Speech Name</th>
+                    <th style="width:130px">JOAAT-32</th>
+                    <th style="width:210px">Quick Copy</th>
+                  </tr>
+                </thead>
+                <tbody id="speechBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 3: Rust Usage -->
+          <div class="tab-panel" data-panel="usage">
+            <div class="code-block">
+              <div class="code-header">
+                <span>Rust — Playing Ambient Speech &amp; Assigning a Voice via audacity6-natives</span>
+                <button class="copy-btn" data-copy-target>Copy</button>
+              </div>
+              <pre><code>use audacity6_sdk::prelude::*;
+
+// Assign a voice from voice_names.txt to any ped handle:
+natives::audio::set_ambient_voice_name(ped, "a_m_m_aa_bigshot_beachpop_mixed_high_00_full_01");
+
+// Or trigger a speech context line from speech_candidates.txt with an explicit voice:
+natives::audio::play_ped_ambient_speech_with_voice_native(
+    ped,
+    "SUSPECT_SPOTTED",
+    "lowline_police_vcpd_1_star",
+    "SPEECH_PARAMS_FORCE_SHOUTED",
+    false,
+);
+
+// Hash any voice or speech line at compile/runtime with joaat():
+let voice_hash: u32 = joaat("dispatch_central");
+let speech_hash: u32 = joaat("OFFICER_DOWN");</code></pre>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer id="bottomBar" class="bottom-bar"></footer>
+  <script src="data/voices-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/voices.js"></script>
+</body>
+</html>

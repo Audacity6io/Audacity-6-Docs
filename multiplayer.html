@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multiplayer &amp; Server Scripting — Audacity6 Documentation</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="multiplayer" data-bar-title="AUDACITY6 DOCS — MULTIPLAYER &amp; SERVER" data-bar-sub="OneSync ServerWorld, SpatialGrid AOI, Routing Buckets, CFX Events, UDP/BLAKE3 &amp; Client Net">
+  <div class="mobile-topbar">
+    <button id="mobileMenuBtn" class="menu-btn" aria-label="Open navigation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="brand-title" style="font-size:15px">MULTIPLAYER &amp; SERVER</span>
+  </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <section class="hero">
+          <div>
+            <div class="hero-kicker">audacity6-runtime &amp; audacity6-net / OneSync</div>
+            <h1>Multiplayer &amp; Server Scripting</h1>
+            <p>
+              Write FiveM-style server resources and live multiplayer client plugins in Rust.
+              <code>ServerWorld</code> handles 100+ players with O(1) spatial AOI culling, routing buckets,
+              automatic entity ownership migration, and delta sync over non-blocking UDP with BLAKE3 auth and Opus voice.
+            </p>
+          </div>
+        </section>
+
+        <div class="info-strip">
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Transport</div>
+            <div class="info-strip-val" style="font-size:16px">UDP + BLAKE3</div>
+            <div class="info-strip-sub">Rate-limited &bull; ACE perms</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Sync Rate</div>
+            <div class="info-strip-val rose" style="font-size:16px">20 Hz Reports</div>
+            <div class="info-strip-sub">Client interpolation + 2 s HB</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Spatial AOI</div>
+            <div class="info-strip-val green" style="font-size:16px">O(1) Grid</div>
+            <div class="info-strip-sub">100+ players &bull; 16&times;16 km</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Voice Relay</div>
+            <div class="info-strip-val" style="font-size:16px">Spatial Opus</div>
+            <div class="info-strip-sub">Proximity voice in <code>audacity6-net</code></div>
+          </div>
+        </div>
+
+        <h2>Server-Authoritative OneSync (<code>ServerWorld</code>)</h2>
+        <p>
+          Headless servers switch the native backend to <code>ServerBackend</code>, register an RPC fallback for
+          client-only natives, and drive <code>ServerWorld</code> every tick (see <code>examples/fivem_server_script</code>):
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>examples/fivem_server_script/src/main.rs</span>
+            <button class="copy-btn" data-copy-target>Copy</button>
+          </div>
+          <pre><code>use std::sync::Arc;
+use audacity6_sdk::lua::{GetEntityCoords, PlayerPedId, SetClockTime};
+use audacity6_sdk::prelude::*;
+
+fn main() {
+    // 1. Configure headless ServerBackend + RPC forwarder
+    let server = Arc::new(ServerBackend::new());
+    server.set_recording(true);
+    server.set_fallback(|id, args| {
+        if let Some(meta) = natives::registry::find_by_id(id) {
+            println!("[RPC -&gt; Client] {}::{} ({:#018x}) args={:?}", meta.namespace, meta.name, id, args);
+        }
+        [0u64; 16]
+    });
+    set_backend(server);
+
+    // 2. Create OneSync ServerWorld &amp; add players
+    let mut world = ServerWorld::new(SyncConfig::default());
+    world.add_player(1, "Player_1".into(), 0x1000_0001, vec3(-6750.0, -6750.0, 22.0), 0);
+
+    // 3. Spawn &amp; configure authoritative entities
+    let guard = world.spawn_ped(0x6B13_B6B4_3F95_9856, vec3(-6740.0, -6745.0, 22.0), 1.2, 0, OwnershipPolicy::AutoNearest);
+    let car = world.spawn_vehicle(0x2222_3333_4444_5555, vec3(-6735.0, -6740.0, 22.0), 0.0, 0, OwnershipPolicy::AutoNearest);
+
+    world.give_ped_weapon(guard, joaat("WEAPON_CARBINERIFLE"), 240);
+    world.set_ped_into_vehicle(guard, car, -1);
+    world.set_ped_task(guard, PedTask::GoTo { target: vec3(-6600.0, -6700.0, 22.0), speed: 12.0 });
+
+    world.set_vehicle_engine_on(car, true);
+    world.set_vehicle_siren(car, true);
+    world.set_vehicle_plate(car, "VICEPD");
+    world.set_vehicle_colors(car, 111, 0);
+
+    // 4. Control Interiors, IPLs, Weather &amp; Routing Buckets
+    world.request_ipl(0, "ocean_view_hotel_ipl");
+    world.activate_interior_entity_set(0, 4201, "vip_lounge_neon");
+    world.set_interior_door_state(0, joaat("hotel_vault_door"), true, 0.0);
+    world.set_world_time(21, 30, 0, false);
+    world.set_weather("EXTRASUNNY");
+    world.set_player_routing_bucket(99, 99); // Private instanced apartment
+
+    // 5. Compute per-player AOI delta sync batches
+    let batches = world.step_sync(1_000);
+    println!("Generated {} delta sync batches", batches.len());
+}</code></pre>
+        </div>
+
+        <h2>FiveM CFX Events, Commands &amp; StateBags</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Function</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>register_command(name, restricted, handler)</code></td><td>Registers a server or client command; invoke programmatically with <code>execute_command(PlayerId::Client(1), "time")</code>.</td></tr>
+              <tr><td><code>register_net_event(name)</code> / <code>add_event_handler(name, cb)</code></td><td>Whitelists a network event and attaches a Rust callback receiving <code>(PlayerId, &amp;EventPayload)</code>.</td></tr>
+              <tr><td><code>trigger_client_event(name, target, payload)</code></td><td>Dispatches an event from server to a specific client or all clients.</td></tr>
+              <tr><td><code>trigger_server_event(name, payload)</code></td><td>Dispatches an event from client to the connected server.</td></tr>
+              <tr><td><code>global_state().set(key, value)</code></td><td>Replicated global <code>StateBag</code> key-value store shared across resources and clients.</td></tr>
+              <tr><td><code>export_fn(name, cb)</code> / <code>get_export(name)</code></td><td>Cross-resource function exports matching FiveM's <code>exports</code> pattern.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Client Multiplayer Bridge (<code>Net</code>)</h2>
+        <p>
+          Inside a client <code>.asi</code> plugin, <code>audacity6_sdk::Net</code> manages the UDP socket,
+          20 Hz local entity transform uploads, 2-second heartbeats, remote replica spawning/interpolation,
+          and floating 3D player nametags:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Rust — Connecting a Client .asi Plugin to audacity6-server</span>
+            <button class="copy-btn" data-copy-target>Copy</button>
+          </div>
+          <pre><code>use audacity6_sdk::prelude::*;
+
+audacity6_sdk::plugin! {
+    on_start: || {
+        add_event_handler("chat:message", |_src, payload| {
+            Ui::notify(&amp;format!("[Chat] {:?}", payload));
+        });
+    },
+    on_tick: |me| {
+        if is_key_just_pressed(Key::F7) &amp;&amp; !Net::is_connected() {
+            let _ = Net::connect("127.0.0.1:30120", "VicePlayer", "dev_token");
+        }
+        if Net::is_connected() {
+            Net::poll_and_sync(me);
+            Net::draw_nametags();
+            Ui::draw_pill(&amp;format!("Online | {} remote players", Net::remote_player_count()));
+
+            if is_key_just_pressed(Key::F8) {
+                Net::send_event("chat:say", json!({ "text": "Hello Vice City!" }));
+            }
+        }
+    }
+}</code></pre>
+        </div>
+
+        <div class="callout info">
+          <div class="callout-title">Running the Local Server &amp; Tests</div>
+          <p>
+            Run <code>cargo run -p fivem_server_script</code> inside <code>Audacity6\</code> to benchmark a 100-player
+            OneSync tick, or launch the dedicated UDP server with <code>Start_MultiplayerServer.bat</code> (configured via
+            <code>server.example.toml</code> and <code>mods/multiplayer.toml</code>).
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer id="bottomBar" class="bottom-bar"></footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

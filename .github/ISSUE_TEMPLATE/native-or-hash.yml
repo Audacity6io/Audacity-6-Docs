@@ -1,0 +1,29 @@
+name: Native, Hash, or Voice Submission
+description: Submit newly discovered GTA VI native names, JOAAT hashes, 64-bit ModelKeys, or voice entries.
+title: "[Data]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Entry Type
+      options:
+        - Translated Native (64-bit ID)
+        - JOAAT-32 Hash (Audio / Weapon / Ped / Vehicle / Prop)
+        - 64-bit ModelKey
+        - Voice Name or Speech Context Line
+    validations:
+      required: true
+  - type: textarea
+    id: entries
+    attributes:
+      label: Entries
+      description: Provide hex IDs/hashes, resolved names, and parameter types where applicable.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Verified Game Build
+      value: "Xbox Series 1.0.2.1"

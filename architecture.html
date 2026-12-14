@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crates, Offsets &amp; Hook ABI — Audacity6 Documentation</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="architecture" data-bar-title="AUDACITY6 DOCS — ARCHITECTURE" data-bar-sub="Workspace Crates, XBOX_SERIES_1_0_2_1 Offsets &amp; 22 AudacityHook.dll C-ABI Exports">
+  <div class="mobile-topbar">
+    <button id="mobileMenuBtn" class="menu-btn" aria-label="Open navigation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="brand-title" style="font-size:15px">CRATES, OFFSETS &amp; ABI</span>
+  </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <section class="hero">
+          <div>
+            <div class="hero-kicker">Audacity6 Workspace / Engine Internals</div>
+            <h1>Crates, Offsets &amp; Hook ABI</h1>
+            <p>
+              Audacity6 separates GTA VI types, build-specific RVAs, native dispatch, networking, and mod loading into
+              focused Rust crates so the exact same scripts target Xbox Series 1.0.2.1 today and future PC builds via AOB scanning.
+            </p>
+          </div>
+        </section>
+
+        <h2>SDK &amp; Runtime Workspace Crates</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Crate</th><th>Responsibility</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>audacity6-types</code></td><td>16-byte <code>Entity</code> (<code>Ped</code>, <code>Vehicle</code>, <code>Object</code>), 64-bit <code>ModelKey</code>, <code>Vector3</code> (<code>vec3</code>), <code>Hash</code> (<code>joaat</code> / <code>get_hash_key</code>), <code>NativeId</code>, <code>Confidence</code>, VM cell traits.</td></tr>
+              <tr><td><code>audacity6-offsets</code></td><td>Verified build offsets (<code>XBOX_SERIES_1_0_2_1</code>), <code>OffsetRegistry</code>, AOB/RIP-relative memory scanner, and dynamic <code>HookExports</code> loader for all 22 C-ABI exports.</td></tr>
+              <tr><td><code>audacity6-runtime</code></td><td>Pluggable <code>NativeBackend</code> (<code>HookBackend</code> for live client / <code>ServerBackend</code> for headless server), CFX API, <code>StateBag</code>, and OneSync <code>ServerWorld</code> + <code>SpatialGrid</code>.</td></tr>
+              <tr><td><code>audacity6-natives</code></td><td>All 6,829 GTA VI natives across 55 namespaces in Rust (<code>natives::player::player_ped_id()</code>), Lua aliases (<code>lua::PlayerPedId()</code>), and runtime <code>registry::ALL_NATIVES</code> metadata.</td></tr>
+              <tr><td><code>audacity6-net</code></td><td>Non-blocking UDP server &amp; client transport (<code>UdpGameServer</code>, <code>UdpGameClient</code>), BLAKE3 token auth, rate limiting, ACE permissions, and spatial Opus voice relay.</td></tr>
+              <tr><td><code>audacity6-client-hook</code></td><td>Pure-Rust PC client hook DLL (<code>cdylib</code>) exporting all 22 <code>AudacityHook.dll</code> C-ABI functions + AOB initialization + <code>ClientSession</code>.</td></tr>
+              <tr><td><code>audacity6-modapi</code></td><td>Stable <code>A6Api</code> C-ABI table, <code>mod.toml</code> manifest parser, package discovery, and semantic version checks.</td></tr>
+              <tr><td><code>audacity6-modloader</code></td><td>Compiles to <code>mods\a6modloader.dll</code>; discovers <code>mods\a6\&lt;id&gt;\mod.toml</code>, isolates panics/AVs, and hot-reloads on <code>Insert</code>.</td></tr>
+              <tr><td><code>audacity6-sdk</code></td><td>Unified developer facade (<code>use audacity6_sdk::prelude::*;</code>), <code>ClientSyncApplier</code>, and the <code>plugin!</code>, <code>mod_entry!</code>, and <code>export_asi_script!</code> macros.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Verified Build Offsets (<code>XBOX_SERIES_1_0_2_1</code>)</h2>
+        <p>
+          Defined in <code>crates/audacity6-offsets/src/builds.rs</code> for <code>game_scarlett_master.exe</code>.
+          Resolve any RVA against the live image base with <code>XBOX_SERIES_1_0_2_1.resolve(runtime::game_base(), rva)</code>.
+        </p>
+
+        <div class="info-strip">
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Build Label</div>
+            <div class="info-strip-val" style="font-size:15px">Xbox Series 1.0.2.1</div>
+            <div class="info-strip-sub">Platform: <code>scarlett-x64</code></div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">PE Timestamp</div>
+            <div class="info-strip-val" style="font-size:15px;font-family:var(--font-mono)">1794606036</div>
+            <div class="info-strip-sub">Header <code>TimeDateStamp</code></div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Script Tick Hook</div>
+            <div class="info-strip-val rose" style="font-size:15px;font-family:var(--font-mono)">0x0450_4480</div>
+            <div class="info-strip-sub"><code>PLAYER_PED_ID</code> handler</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Inventory Mgr</div>
+            <div class="info-strip-val" style="font-size:15px;font-family:var(--font-mono)">0x0A92_2BD8</div>
+            <div class="info-strip-sub">Cash hash <code>0x7C407083</code></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Group</th><th>Field</th><th>RVA (Hex)</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>script_hook</code></td><td><code>player_ped_id_tick</code></td><td><code>0x0450_4480</code></td><td>Native handler RVA hooked as the per-frame script VM tick.</td></tr>
+              <tr><td><code>ui_prompts</code></td><td><code>movie_address_builder</code></td><td><code>0x062F_3388</code></td><td>Pointer used by the UI runtime to build button-icon movie paths.</td></tr>
+              <tr><td><code>ui_prompts</code></td><td><code>string_assign</code></td><td><code>0x00EB_BA60</code></td><td>Assigns C text into a UI runtime string object.</td></tr>
+              <tr><td><code>frame_rate</code></td><td><code>frame_us</code></td><td><code>0x098F_84AC</code></td><td>Computed frame time in microseconds (readable via <code>read_frame_us</code>).</td></tr>
+              <tr><td><code>frame_rate</code></td><td><code>limiter_on</code></td><td><code>0x0745_3EC9</code></td><td>Title's internal QPC frame limiter active flag (<code>is_limiter_on</code>).</td></tr>
+              <tr><td><code>frame_rate</code></td><td><code>interval_table</code></td><td><code>0x061E_CE60</code></td><td>Frame interval lookup table for 60 Hz / 120 Hz pacing.</td></tr>
+              <tr><td><code>frame_rate</code></td><td><code>settings_apply_fns</code></td><td><code>0x01E0_FB30</code>, <code>0x0224_34A0</code></td><td>Graphics settings apply routines.</td></tr>
+              <tr><td><code>inventory</code></td><td><code>RVA_INVENTORY_MGR_PTR</code></td><td><code>0x0A92_2BD8</code></td><td><code>CInventory</code> manager pointer used by <code>Player::add_cash</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>All 22 <code>AudacityHook.dll</code> C-ABI Exports</h2>
+        <p>
+          Resolved dynamically at runtime via <code>GetModuleHandleA("AudacityHook.dll")</code> (with fallback to
+          <code>ViceHook.dll</code>) so crates compile cleanly for both headless servers and Windows client DLLs without
+          linking <code>AudacityHook.lib</code>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Export Name</th><th>Rust FFI Signature</th><th>Category</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><code>scriptRegister</code></td><td><code>fn(*mut c_void, ScriptMainFn)</code></td><td><span class="badge badge-rose">Lifecycle</span></td></tr>
+              <tr><td>2</td><td><code>scriptUnregister</code></td><td><code>fn(*mut c_void)</code></td><td><span class="badge badge-rose">Lifecycle</span></td></tr>
+              <tr><td>3</td><td><code>scriptWait</code></td><td><code>fn(u32)</code></td><td><span class="badge badge-rose">Lifecycle</span></td></tr>
+              <tr><td>4</td><td><code>nativeInit</code></td><td><code>fn(u64)</code></td><td><span class="badge badge-green">Native VM</span></td></tr>
+              <tr><td>5</td><td><code>nativePush64</code></td><td><code>fn(u64)</code></td><td><span class="badge badge-green">Native VM</span></td></tr>
+              <tr><td>6</td><td><code>nativeCall</code></td><td><code>fn() -&gt; *mut u64</code></td><td><span class="badge badge-green">Native VM</span></td></tr>
+              <tr><td>7</td><td><code>nativeExists</code></td><td><code>fn(u64) -&gt; i32</code></td><td><span class="badge badge-green">Native VM</span></td></tr>
+              <tr><td>8</td><td><code>keyboardHandlerRegister</code></td><td><code>fn(KeyboardHandlerFn)</code></td><td><span class="badge badge-sky">Input</span></td></tr>
+              <tr><td>9</td><td><code>keyboardHandlerUnregister</code></td><td><code>fn(KeyboardHandlerFn)</code></td><td><span class="badge badge-sky">Input</span></td></tr>
+              <tr><td>10</td><td><code>blockGameInput</code></td><td><code>fn(u32)</code> (<code>VH_BLOCK_KEYBOARD=1</code>, <code>VH_BLOCK_PAD_NAV=2</code>)</td><td><span class="badge badge-sky">Input</span></td></tr>
+              <tr><td>11</td><td><code>drawRect</code></td><td><code>fn(f32, f32, f32, f32, u32)</code></td><td><span class="badge badge-amber">Overlay</span></td></tr>
+              <tr><td>12</td><td><code>drawText</code></td><td><code>fn(*const c_char, f32, f32, f32, u32, c_int)</code></td><td><span class="badge badge-amber">Overlay</span></td></tr>
+              <tr><td>13</td><td><code>createTexture</code></td><td><code>fn(*const c_char) -&gt; c_int</code></td><td><span class="badge badge-amber">Overlay</span></td></tr>
+              <tr><td>14</td><td><code>drawImage</code></td><td><code>fn(c_int, f32, f32, f32, f32, f32)</code></td><td><span class="badge badge-amber">Overlay</span></td></tr>
+              <tr><td>15</td><td><code>showNotification</code></td><td><code>fn(*const c_char)</code></td><td><span class="badge badge-amber">Overlay</span></td></tr>
+              <tr><td>16</td><td><code>spawnObject</code></td><td><code>fn(u64, Vector3, *mut Object) -&gt; i32</code></td><td><span class="badge badge-rose">Spawner</span></td></tr>
+              <tr><td>17</td><td><code>spawnVehicle</code></td><td><code>fn(u64, Vector3, f32, *mut Vehicle) -&gt; i32</code></td><td><span class="badge badge-rose">Spawner</span></td></tr>
+              <tr><td>18</td><td><code>spawnPed</code></td><td><code>fn(u64, Vector3, f32, *mut Ped) -&gt; i32</code></td><td><span class="badge badge-rose">Spawner</span></td></tr>
+              <tr><td>19</td><td><code>getGameVersion</code></td><td><code>fn() -&gt; u32</code></td><td><span class="badge badge-muted">Runtime</span></td></tr>
+              <tr><td>20</td><td><code>getHookVersion</code></td><td><code>fn() -&gt; u32</code></td><td><span class="badge badge-muted">Runtime</span></td></tr>
+              <tr><td>21</td><td><code>logLine</code></td><td><code>fn(*const c_char)</code></td><td><span class="badge badge-muted">Runtime</span></td></tr>
+              <tr><td>22</td><td><code>getGameBase</code></td><td><code>fn() -&gt; *mut c_void</code></td><td><span class="badge badge-muted">Runtime</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Why <code>a6modloader.dll</code> Is a <code>.dll</code>, Not an <code>.asi</code></h2>
+        <div class="callout">
+          <div class="callout-title">Loader Path Resolution Detail</div>
+          <p>
+            <code>AudacityHook.dll</code> shadow-copies <code>.asi</code> files into <code>%TEMP%</code> before loading
+            them so you can recompile and hot-reload without Windows file-lock errors. If the mod loader itself were an
+            <code>.asi</code>, its module directory would resolve to <code>%TEMP%</code> instead of the game's
+            <code>mods\</code> folder. Keeping it as <code>mods\a6modloader.dll</code> guarantees it loads directly from
+            <code>mods\</code> (after <code>AudacityHook.dll</code>) and resolves <code>mods\a6\&lt;id&gt;\</code> and
+            <code>mods\a6config\&lt;id&gt;\config.toml</code> accurately.
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer id="bottomBar" class="bottom-bar"></footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

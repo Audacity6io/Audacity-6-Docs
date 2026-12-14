@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rust SDK &amp; Mod Loader — Audacity6 Documentation</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="sdk" data-bar-title="AUDACITY6 DOCS — RUST SDK" data-bar-sub="audacity6-sdk::prelude — Player, World, Ui, Key, Audio, Nui, ModApi &amp; Macros">
+  <div class="mobile-topbar">
+    <button id="mobileMenuBtn" class="menu-btn" aria-label="Open navigation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="brand-title" style="font-size:15px">RUST SDK &amp; MOD LOADER</span>
+  </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <section class="hero">
+          <div>
+            <div class="hero-kicker">audacity6-sdk / Crate Reference</div>
+            <h1>Rust SDK &amp; Mod Loader</h1>
+            <p>
+              Import <code>audacity6_sdk::prelude::*</code> for high-level wrappers over GTA VI's script VM,
+              16-byte entity handles, 2D/3D overlay drawing, custom audio playback, HTML NUI overlays, and managed mod packages.
+            </p>
+          </div>
+        </section>
+
+        <h2>Entrypoint Macros</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Macro</th><th>Target Binary</th><th>Behavior</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>audacity6_sdk::plugin! { on_start, on_tick }</code></td>
+                <td><code>mods/*.asi</code></td>
+                <td>Generates Windows <code>DllMain</code>, connects <code>HookBackend</code>, skips loading screens automatically, and loops <code>on_tick(me: Player)</code> with <code>runtime::wait(0)</code>.</td>
+              </tr>
+              <tr>
+                <td><code>audacity6_sdk::export_asi_script!(fn_name)</code></td>
+                <td><code>mods/*.asi</code></td>
+                <td>Lower-level <code>DllMain</code> + <code>scriptRegister</code>/<code>scriptUnregister</code> generator when you want full control over your own fiber loop and <code>wait(ms)</code> cadence.</td>
+              </tr>
+              <tr>
+                <td><code>audacity6_sdk::mod_entry! { id, on_start, on_tick, on_stop }</code></td>
+                <td><code>mods/a6/&lt;id&gt;/&lt;id&gt;.dll</code></td>
+                <td>Exports <code>a6_mod_init</code>, <code>a6_mod_tick</code>, and <code>a6_mod_stop</code> for <code>a6modloader.dll</code> with panic/AV fault isolation and <code>ModApi</code>/<code>ModLog</code> access.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Player API (<code>me: Player</code>)</h2>
+        <p>
+          <code>Player::me()</code> wraps <code>PLAYER::PLAYER_PED_ID()</code> and validates the 16-byte handle before
+          passing <code>me</code> into your <code>on_tick</code> closure.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Return</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>me.ped()</code></td><td><code>Ped</code></td><td>Raw 16-byte GTA VI ped handle for direct <code>natives::*</code> calls.</td></tr>
+              <tr><td><code>me.pos()</code> / <code>me.forward()</code></td><td><code>Vector3</code></td><td>Current world coordinates and unit forward vector.</td></tr>
+              <tr><td><code>me.pos_in_front(meters: f32)</code></td><td><code>Vector3</code></td><td>World position <code>meters</code> directly ahead of the player.</td></tr>
+              <tr><td><code>me.teleport(pos: Vector3)</code></td><td><code>()</code></td><td>Teleports the player ped via <code>SET_ENTITY_COORDS</code>.</td></tr>
+              <tr><td><code>me.heal()</code></td><td><code>()</code></td><td>Sets entity health to <code>200</code> and restores stamina to <code>100.0</code>.</td></tr>
+              <tr><td><code>me.set_god_mode(enabled: bool)</code></td><td><code>()</code></td><td>Toggles <code>SET_ENTITY_INVINCIBLE</code> and <code>SET_ENTITY_CAN_BE_DAMAGED</code>.</td></tr>
+              <tr><td><code>me.clear_wanted()</code> / <code>me.set_never_wanted(bool)</code></td><td><code>()</code></td><td>Clears or permanently suppresses the player's wanted level.</td></tr>
+              <tr><td><code>me.set_infinite_ammo(enabled: bool)</code></td><td><code>()</code></td><td>Toggles <code>SET_PED_INFINITE_AMMO_CLIP</code> (no reload required).</td></tr>
+              <tr><td><code>me.set_speed(multiplier: f32)</code></td><td><code>()</code></td><td>Overrides movement speed (<code>1.0</code> normal, <code>1.5..2.0</code> fast).</td></tr>
+              <tr><td><code>me.unlimited_stamina()</code></td><td><code>()</code></td><td>Sets stamina depletion multiplier to <code>0.0</code> and refills stamina.</td></tr>
+              <tr><td><code>me.vehicle()</code> / <code>me.repair_vehicle()</code></td><td><code>Option&lt;Vehicle&gt;</code> / <code>bool</code></td><td>Queries the active vehicle and restores body health to <code>1000.0</code>.</td></tr>
+              <tr><td><code>me.add_cash(amount: i64)</code></td><td><code>Option&lt;i64&gt;</code></td><td>Safely updates live <code>CInventory</code> cash (item hash <code>0x7C407083</code>, RVA <code>0x0A922BD8</code>) using <code>VirtualQuery</code> page validation.</td></tr>
+              <tr><td><code>me.give_weapon_collection(col: u32, loadout: u32)</code></td><td><code>()</code></td><td>Grants a weapon collection/loadout hash to the player ped.</td></tr>
+              <tr><td><code>me.set_ammo(ammo_hash: u32, count: i32)</code></td><td><code>()</code></td><td>Sets ammo count by JOAAT hash (e.g., <code>joaat("AMMO_PISTOL")</code>).</td></tr>
+              <tr><td><code>me.set_model(model_key: ModelKey)</code></td><td><code>bool</code></td><td>Validates, streams (up to 40 frames), and applies a 64-bit GTA VI <code>ModelKey</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>World API (<code>World</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Call</th><th>Return</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>World::is_loading()</code></td><td><code>bool</code></td><td>Returns <code>true</code> while the loading screen is active or screen is faded out.</td></tr>
+              <tr><td><code>World::set_time(hour: i32, minute: i32)</code></td><td><code>()</code></td><td>Sets in-game clock time (<code>0..23</code>, <code>0..59</code>).</td></tr>
+              <tr><td><code>World::set_time_scale(scale: f32)</code></td><td><code>()</code></td><td>Adjusts simulation speed (<code>1.0</code> normal, <code>0.5</code> slow-motion).</td></tr>
+              <tr><td><code>World::explode(pos: Vector3)</code></td><td><code>()</code></td><td>Triggers an audible camera-shaking explosion at <code>pos</code>.</td></tr>
+              <tr><td><code>World::spawn_vehicle(model_key: u64, pos, heading)</code></td><td><code>Option&lt;Vehicle&gt;</code></td><td>Spawns a vehicle by 64-bit <code>ModelKey</code> via <code>AudacityHook.dll</code>.</td></tr>
+              <tr><td><code>World::spawn_ped(model_key: u64, pos, heading)</code></td><td><code>Option&lt;Ped&gt;</code></td><td>Spawns a ped by 64-bit <code>ModelKey</code> at <code>pos</code> and <code>heading</code> (radians).</td></tr>
+              <tr><td><code>World::spawn_pickup(pickup_hash: u32, pos, amount)</code></td><td><code>Entity</code></td><td>Spawns a weapon, health, or item pickup at <code>pos</code>.</td></tr>
+              <tr><td><code>World::nearby_peds(me: Player, radius: f32)</code></td><td><code>Vec&lt;Ped&gt;</code></td><td>Enumerates up to 128 living peds within <code>radius</code> meters via <code>VOLUME</code> + <code>ITEMSET</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>UI, 3D Text &amp; Input (<code>Ui</code>, <code>Key</code>)</h2>
+        <p>
+          All 2D screen coordinates use normalized <code>0.0..1.0</code> ranges and <code>0xRRGGBBAA</code> colors.
+          Input helpers check foreground window PID so hotkeys never trigger while you are alt-tabbed.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Call</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>is_key_just_pressed(Key::F8)</code></td><td>Triggers once on key-down edge with a built-in 150 ms debounce. Supports <code>A..Z</code>, <code>Num0..Num9</code>, <code>F1..F12</code>, modifiers, arrows, <code>Space</code>, <code>Tab</code>, <code>Enter</code>, <code>Escape</code>.</td></tr>
+              <tr><td><code>is_key_down(Key::Shift)</code></td><td>Returns <code>true</code> continuously while held and GTA VI is focused.</td></tr>
+              <tr><td><code>Ui::notify(text)</code> / <code>Ui::log(text)</code></td><td>Displays an in-game toast notification / appends a line to <code>mods/AudacityHook.log</code>.</td></tr>
+              <tr><td><code>Ui::draw_pill(text)</code></td><td>Draws a styled top-left status badge in one call.</td></tr>
+              <tr><td><code>Ui::draw_box(x, y, w, h, rgba)</code></td><td>Draws a filled 2D rectangle (<code>0xRRGGBBAA</code>).</td></tr>
+              <tr><td><code>Ui::draw_text(text, x, y, size, rgba, align)</code></td><td>Draws UTF-8 text (<code>align</code>: <code>0</code> left, <code>1</code> center, <code>2</code> right).</td></tr>
+              <tr><td><code>Ui::load_texture(path)</code> / <code>Ui::draw_image(id, x, y, w, h, opacity)</code></td><td>Loads PNG/JPEG/BMP from disk and renders it on the overlay (<code>h &lt;= 0.0</code> preserves aspect ratio).</td></tr>
+              <tr><td><code>Ui::world_to_screen(pos)</code></td><td>Projects a 3D <code>Vector3</code> to normalized 2D screen coordinates (<code>Option&lt;(f32, f32)&gt;</code>).</td></tr>
+              <tr><td><code>Ui::draw_text_3d(pos, text, base_size, rgba)</code></td><td>Draws distance-scaled floating world text above entities or waypoints.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Custom Audio (<code>Audio</code>) &amp; HTML Overlay (<code>Nui</code>)</h2>
+        <div class="card-grid-2">
+          <div class="card">
+            <div class="card-kicker">NATIVE WINMM.DLL</div>
+            <div class="card-title">Audio API</div>
+            <p class="card-desc">Zero-dependency asynchronous <code>.wav</code> SFX and <code>.mp3</code> background music via Windows MCI:</p>
+            <div class="code-block" style="margin-bottom:0">
+              <div class="code-header"><span>Rust — Audio</span><button class="copy-btn" data-copy-target>Copy</button></div>
+              <pre><code>Audio::play_sfx("mods\\sfx\\chime.wav");
+Audio::play_music("mods\\music\\vice.mp3", true);
+Audio::set_volume(65); // 0..100
+Audio::stop_music();</code></pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker">FIVEM-STYLE BROWSER OVERLAY</div>
+            <div class="card-title">Nui API</div>
+            <p class="card-desc">Pairs with <code>Start_NuiHost.bat</code> (<code>mods\nui_outbox.jsonl</code> &amp; <code>mods\nui_inbox.jsonl</code>):</p>
+            <div class="code-block" style="margin-bottom:0">
+              <div class="code-header"><span>Rust — Nui</span><button class="copy-btn" data-copy-target>Copy</button></div>
+              <pre><code>Nui::open("mods/hud/index.html");
+Nui::send_message(json!({ "cash": 50000 }));
+Nui::set_focus(true);
+for (name, data) in Nui::poll_callbacks() {
+    Ui::log(&amp;format!("NUI {name}: {data}"));
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <h2>Calling All 6,829 Natives Directly</h2>
+        <p>
+          Every native in <a href="natives.html">the Native Reference</a> is exposed in two idiomatic styles plus a raw
+          hash invoker for newly discovered hashes:
+        </p>
+        <div class="code-block">
+          <div class="code-header">
+            <span>Rust — Namespace Style, FiveM Lua Style, and Raw Hash Invoke</span>
+            <button class="copy-btn" data-copy-target>Copy</button>
+          </div>
+          <pre><code>use audacity6_sdk::prelude::*;
+
+// 1. Idiomatic Rust module namespace
+natives::clock::set_clock_time(21, 30, 0, true);
+natives::entity::set_entity_visible(me.ped(), false);
+natives::audio::play_sound_frontend(-1, "SELECT", "HUD_FRONTEND_DEFAULT_SOUNDSET", true);
+
+// 2. FiveM Lua PascalCase alias
+audacity6_sdk::lua::SetClockTime(21, 30, 0, true);
+
+// 3. Raw 64-bit native ID invoke (for experimental or unmapped hashes)
+let loaded: bool = runtime::invoke(0x622A_2E49_ED7C_4747, |args| {
+    runtime::push_arg(args, &amp;model_key);
+});</code></pre>
+        </div>
+
+        <h2>Managed Mod Loader (<code>a6modloader.dll</code> &amp; <code>ModApi</code>)</h2>
+        <p>
+          For larger mods that need structured manifests, per-mod config paths, and fault isolation, use
+          <code>mod_entry!</code> with <code>mods\a6modloader.dll</code>.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>API</th><th>Signature</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ModLog::info</code></td><td><code>fn(&amp;str)</code></td><td>Writes prefixed log lines through the loader's logger (no-op outside loader).</td></tr>
+              <tr><td><code>ModApi::register_key</code></td><td><code>fn(vk: u32, cb: extern "C-unwind" fn()) -&gt; bool</code></td><td>Registers a virtual-key callback on the loader's script fiber.</td></tr>
+              <tr><td><code>ModApi::register_command</code></td><td><code>fn(name: &amp;str, cb: extern "C-unwind" fn()) -&gt; bool</code></td><td>Registers a named command (reserved for the Phase 2 menu/console trigger).</td></tr>
+              <tr><td><code>ModApi::config_path</code></td><td><code>fn() -&gt; Option&lt;PathBuf&gt;</code></td><td>Returns <code>&lt;LoaderDir&gt;\a6config\&lt;id&gt;\config.toml</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">Mod Loader Rules &amp; Fault Isolation</div>
+          <p>
+            <code>on_tick</code> and <code>ModApi</code> callbacks run on the loader's script fiber: closures in
+            <code>mod_entry!</code> must be non-capturing and must <strong>not</strong> call <code>wait()</code>.
+            Rust panics and Access Violations are caught and disable only the offending mod without crashing GTA VI
+            (stack overflows and heap corruption cannot be recovered).
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer id="bottomBar" class="bottom-bar"></footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

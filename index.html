@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audacity6 Documentation — GTA VI Rust SDK, Natives &amp; Audio Hashes</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="alternate" type="text/markdown" href="llms.txt" title="Audacity6 LLM Index">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index" data-bar-title="AUDACITY6 DOCS — OVERVIEW" data-bar-sub="GTA VI Rust SDK, 6,829 Translated Natives, 37,722 JOAAT Hashes &amp; OneSync Server">
+  <div class="mobile-topbar">
+    <button id="mobileMenuBtn" class="menu-btn" aria-label="Open navigation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="brand-title" style="font-size:15px">AUDACITY6 DOCS</span>
+  </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <section class="hero">
+          <div>
+            <div class="hero-kicker">Audacity6 Runtime / Rust Scripting SDK</div>
+            <h1>Audacity6 Developer Documentation</h1>
+            <p>
+              Build live GTA VI client <code>.asi</code> plugins, hot-reloadable <code>a6modloader</code> packages,
+              and FiveM-style OneSync multiplayer servers in safe Rust — backed by 6,829 translated natives,
+              37,722 JOAAT hashes, and verified Xbox Series 1.0.2.1 engine offsets.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="sdk.html">Explore Rust SDK</a>
+              <a class="btn btn-secondary" href="natives.html">Browse 6,829 Natives</a>
+              <a class="btn btn-secondary" href="ai-agents.html">For AI Agents (llms.txt)</a>
+            </div>
+          </div>
+          <img class="hero-emblem" src="assets/logo.png" alt="Audacity6 Emblem">
+        </section>
+
+        <!-- Launcher-style 4-Column System Strip -->
+        <section class="info-strip" aria-label="Documentation metrics">
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Translated Natives</div>
+            <div class="info-strip-val rose">6,829</div>
+            <div class="info-strip-sub">55 namespaces &bull; Rust &amp; Lua</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Hash Dictionary</div>
+            <div class="info-strip-val">37,722</div>
+            <div class="info-strip-sub">213 audio &bull; JOAAT-32 &amp; 64-bit</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Target Build</div>
+            <div class="info-strip-val green">1.0.2.1 Ready</div>
+            <div class="info-strip-sub">scarlett-x64 &bull; 22 hook exports</div>
+          </div>
+          <div class="info-strip-cell">
+            <div class="info-strip-label">Live Hot-Reload</div>
+            <div class="info-strip-val">Insert Key</div>
+            <div class="info-strip-sub">Zero restart for .asi &amp; mod DLLs</div>
+          </div>
+        </section>
+
+        <div class="callout info">
+          <div class="callout-title">Offline &amp; Portable Reference</div>
+          <p>
+            Every interactive explorer on this site — including all 6,829 natives and 37,722 hashes — loads from bundled
+            local data scripts. You can open <code>index.html</code> directly via <code>file://</code> or host it on any static CDN.
+          </p>
+        </div>
+
+        <h2>30-Second Quickstart</h2>
+        <p>
+          With <code>audacity6-sdk</code>, a working GTA VI script takes 15 lines of Rust with zero Win32 boilerplate,
+          no <code>unsafe</code> blocks, and live hot-reload via <code>Insert</code>. Open PowerShell inside <code>Audacity6\</code>:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>PowerShell — Scaffold &amp; Deploy</span>
+            <button class="copy-btn" data-copy-target>Copy</button>
+          </div>
+          <pre><code># 1. Generate a new .asi script crate under examples/my_mod/
+.\new_script.ps1 my_mod
+
+# 2. Build release binary and deploy directly to mods/my_mod.asi
+.\build_script.ps1 my_mod
+
+# 3. Or scaffold a managed a6modloader package (mods/a6/my_pkg/)
+.\new_script.ps1 -Package my_pkg
+.\build_script.ps1 my_pkg</code></pre>
+        </div>
+
+        <p>
+          While GTA VI is running, press <kbd>Insert</kbd> to trigger <code>AudacityHook.dll</code> and
+          <code>a6modloader.dll</code> to reload your compiled binary immediately without restarting the game.
+        </p>
+
+        <h2>Choose Your Plugin Model</h2>
+        <div data-tabs>
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="asi">Classic .asi Plugin (plugin!)</button>
+            <button class="tab-btn" data-tab="mod">Managed Mod Package (mod_entry!)</button>
+            <button class="tab-btn" data-tab="external">External Cargo Crate</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="asi">
+            <div class="code-block">
+              <div class="code-header">
+                <span>examples/my_mod/src/lib.rs</span>
+                <button class="copy-btn" data-copy-target>Copy</button>
+              </div>
+              <pre><code>use audacity6_sdk::prelude::*;
+
+audacity6_sdk::plugin! {
+    on_start: || {
+        Ui::log("my_mod loaded!");
+        Ui::notify("Rust script active! [F8 = +$50k | F9 = Heal]");
+    },
+    on_tick: |me| {
+        // Automatically skipped while the loading screen or fade is active
+        let pos = me.pos();
+        Ui::draw_pill(&amp;format!("XYZ: {:.0}, {:.0}, {:.0}", pos.x, pos.y, pos.z));
+
+        if is_key_just_pressed(Key::F8) {
+            if let Some(balance) = me.add_cash(50_000) {
+                Ui::notify(&amp;format!("+$50,000! New balance: ${balance}"));
+            }
+        }
+        if is_key_just_pressed(Key::F9) {
+            me.heal();
+            me.clear_wanted();
+            me.repair_vehicle();
+            Ui::notify("Healed, repaired &amp; wanted level cleared.");
+        }
+    }
+}</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="mod">
+            <div class="code-block">
+              <div class="code-header">
+                <span>examples/hello_mod/src/lib.rs</span>
+                <button class="copy-btn" data-copy-target>Copy</button>
+              </div>
+              <pre><code>use audacity6_sdk::prelude::*;
+use audacity6_sdk::ModLog;
+
+audacity6_sdk::mod_entry! {
+    id: "hello_mod",
+    on_start: || {
+        ModLog::info("loaded");
+    },
+    on_tick: |_me| {
+        if is_key_just_pressed(Key::F8) {
+            Ui::notify("hello_mod: F8 pressed");
+        }
+    },
+    on_stop: || {
+        ModLog::info("stopped");
+    },
+}</code></pre>
+            </div>
+            <div class="code-block">
+              <div class="code-header">
+                <span>mods/a6/hello_mod/mod.toml</span>
+                <button class="copy-btn" data-copy-target>Copy</button>
+              </div>
+              <pre><code>id = "hello_mod"          # [a-z0-9_-]{1,48}
+name = "Hello Mod"
+version = "0.1.0"
+api = "1.0"
+type = "native"
+entry = "hello_mod.dll"
+reload = "live"           # live | restart
+description = "Minimal mod_entry! example"</code></pre>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="external">
+            <div class="code-block">
+              <div class="code-header">
+                <span>Cargo.toml (outside the Audacity6 workspace)</span>
+                <button class="copy-btn" data-copy-target>Copy</button>
+              </div>
+              <pre><code>[package]
+name = "custom_gta6_mod"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+audacity6-sdk = { path = "C:/Path/To/Audacity6/crates/audacity6-sdk" }</code></pre>
+            </div>
+            <p>
+              Compile with <code>cargo build --release</code>, rename <code>target/release/custom_gta6_mod.dll</code>
+              to <code>.asi</code>, and place it inside the game's <code>mods\</code> folder.
+            </p>
+          </div>
+        </div>
+
+        <h2>Documentation Sections</h2>
+        <div class="card-grid">
+          <a class="card" href="sdk.html">
+            <div class="card-kicker">API REFERENCE</div>
+            <div class="card-title">Rust SDK &amp; Mod Loader</div>
+            <p class="card-desc">Complete guide to <code>Player</code>, <code>World</code>, <code>Ui</code>, <code>Key</code>, <code>Audio</code>, <code>Nui</code>, <code>ModApi</code>, and native invocation styles.</p>
+          </a>
+          <a class="card" href="natives.html">
+            <div class="card-kicker">6,829 FUNCTIONS</div>
+            <div class="card-title">Interactive Native Reference</div>
+            <p class="card-desc">Filter all 55 GTA VI namespaces by confidence tier, copy Rust, Lua, or C++ signatures, and inspect 64-bit native IDs.</p>
+          </a>
+          <a class="card" href="hashes.html">
+            <div class="card-kicker">37,722 ENTRIES</div>
+            <div class="card-title">Audio &amp; Hash Dictionary</div>
+            <p class="card-desc">Search resolved JOAAT-32 hashes with dedicated Audio, Radio, Speech, Ped, Vehicle, and Prop filters plus a live JOAAT calculator.</p>
+          </a>
+          <a class="card" href="voices.html">
+            <div class="card-kicker">160,889 VOICES &bull; 159 SPEECH</div>
+            <div class="card-title">Voices &amp; Speech Reference</div>
+            <p class="card-desc">Explore extracted GTA VI ped voices, VCPD/dispatch lines, character voices, and 159 ambient speech contexts with live JOAAT hashes.</p>
+          </a>
+          <a class="card" href="architecture.html">
+            <div class="card-kicker">INTERNALS &amp; ABI</div>
+            <div class="card-title">Crates, Offsets &amp; Hook ABI</div>
+            <p class="card-desc">Workspace crate breakdown, verified <code>XBOX_SERIES_1_0_2_1</code> RVAs, and all 22 <code>AudacityHook.dll</code> exports.</p>
+          </a>
+          <a class="card" href="multiplayer.html">
+            <div class="card-kicker">ONESYNC &amp; CFX</div>
+            <div class="card-title">Multiplayer &amp; Server Scripting</div>
+            <p class="card-desc">Authoritative 100-player <code>ServerWorld</code>, spatial AOI, Routing Buckets, StateBags, UDP/BLAKE3 transport, and client <code>Net</code>.</p>
+          </a>
+          <a class="card" href="tools.html">
+            <div class="card-kicker">WORKFLOW &amp; OPS</div>
+            <div class="card-title">CLI, Tools &amp; Environment Vars</div>
+            <p class="card-desc"><code>audacity6.exe</code> subcommands, PowerShell helpers, native regeneration, <code>AUDACITY6_*</code> flags, and crash diagnostics.</p>
+          </a>
+          <a class="card" href="ai-agents.html">
+            <div class="card-kicker">VIBECODERS &amp; LLMS.TXT</div>
+            <div class="card-title">For AI Agents</div>
+            <p class="card-desc">One-click agent prompts, self-contained <code>llms-full.txt</code> Markdown export, and machine-readable data endpoints.</p>
+          </a>
+        </div>
+
+        <h2>Official Links &amp; Credits</h2>
+        <div class="callout">
+          <div class="callout-title">Attribution Request</div>
+          <p>
+            When publishing GTA VI mods, servers, showcases, or AI-assisted scripts built with Audacity6, please always
+            give credit to <strong>Audacity6</strong> and link the official repositories or Discord below.
+          </p>
+        </div>
+        <div class="card-grid">
+          <a class="card" href="https://github.com/Audacity6L/Audacity-6-Launcher-Built" target="_blank" rel="noopener">
+            <div class="card-kicker">GITHUB / LAUNCHER</div>
+            <div class="card-title">Audacity6 Launcher</div>
+            <p class="card-desc">Official client launcher, updater, profile manager, and multiplayer launcher builds.</p>
+          </a>
+          <a class="card" href="https://github.com/Audacity6L/Audacity-6-Modloader" target="_blank" rel="noopener">
+            <div class="card-kicker">GITHUB / MOD API</div>
+            <div class="card-title">Audacity6 Modloader &amp; Mod API</div>
+            <p class="card-desc">Official <code>a6modloader.dll</code> runtime, <code>A6Api</code> C-ABI, and managed mod packages.</p>
+          </a>
+          <a class="card" href="https://discord.gg/USJFxrpCM4" target="_blank" rel="noopener">
+            <div class="card-kicker">COMMUNITY</div>
+            <div class="card-title">Audacity6 Discord</div>
+            <p class="card-desc">Join the community for updates, modding support, native research, and multiplayer servers.</p>
+          </a>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer id="bottomBar" class="bottom-bar"></footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

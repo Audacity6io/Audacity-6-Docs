@@ -1,0 +1,24 @@
+name: Documentation Bug or Improvement
+description: Report an inaccuracy, broken link, UI issue, or missing API documentation.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page URL or File
+      placeholder: e.g. sdk.html, natives.html, or llms-full.txt
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What needs to be fixed or added?
+      description: Describe the inaccuracy, missing detail, or UI bug clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Suggested Correction (Optional)
+      description: Include verified Rust signatures, offsets, or screenshots if available.

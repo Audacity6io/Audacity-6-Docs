@@ -1,0 +1,193 @@
+# Audacity6 — Complete GTA VI Rust SDK & Modding Reference (`llms-full.txt`)
+
+> Machine-readable full documentation for AI coding agents.
+> Target build: GTA VI Xbox Series master `1.0.2.1` (`scarlett-x64`, PE Timestamp `1794606036`).
+>
+> Official Links & Attribution (Please always credit Audacity6 when sharing mods, videos, or servers):
+> - Launcher: https://github.com/Audacity6L/Audacity-6-Launcher-Built
+> - Modloader / Mod API: https://github.com/Audacity6L/Audacity-6-Modloader
+> - Discord: https://discord.gg/USJFxrpCM4
+
+---
+
+## 1. Quickstart & Plugin Models
+
+PowerShell commands inside `Audacity6\`:
+```powershell
+.\new_script.ps1 my_mod             # Scaffold classic .asi script under examples/my_mod/
+.\build_script.ps1 my_mod           # Compile & deploy to mods/my_mod.asi
+.\new_script.ps1 -Package my_pkg    # Scaffold managed a6modloader package
+.\build_script.ps1 my_pkg           # Compile & deploy to mods/a6/my_pkg/
+.\build_script.ps1 -Loader          # Build & deploy mods/a6modloader.dll
+```
+Press `Insert` in-game to hot-reload `.asi` plugins and `reload = "live"` mod packages without restarting GTA VI.
+
+### Model A: Classic `.asi` Plugin (`audacity6_sdk::plugin!`)
+```rust
+use audacity6_sdk::prelude::*;
+
+audacity6_sdk::plugin! {
+    on_start: || {
+        Ui::log("my_mod loaded!");
+        Ui::notify("Rust script active! [F8 = +$50k | F9 = Heal]");
+    },
+    on_tick: |me| {
+        if is_key_just_pressed(Key::F8) {
+            if let Some(cash) = me.add_cash(50_000) {
+                Ui::notify(&format!("+$50,000! Balance: ${cash}"));
+            }
+        }
+        if is_key_just_pressed(Key::F9) {
+            me.heal();
+            me.clear_wanted();
+            me.repair_vehicle();
+        }
+    }
+}
+```
+
+### Model B: Managed Mod Package (`audacity6_sdk::mod_entry!` + `mod.toml`)
+Layout: `mods\a6modloader.dll`, `mods\a6\<id>\mod.toml`, `mods\a6\<id>\<id>.dll`.
+```toml
+id = "hello_mod"          # [a-z0-9_-]{1,48}
+name = "Hello Mod"
+version = "0.1.0"
+api = "1.0"
+type = "native"
+entry = "hello_mod.dll"
+reload = "live"           # live | restart
+description = "Minimal mod_entry! example"
+```
+```rust
+use audacity6_sdk::prelude::*;
+use audacity6_sdk::ModLog;
+
+audacity6_sdk::mod_entry! {
+    id: "hello_mod",
+    on_start: || { ModLog::info("loaded"); },
+    on_tick: |_me| {
+        if is_key_just_pressed(Key::F8) { Ui::notify("hello_mod: F8"); }
+    },
+    on_stop: || { ModLog::info("stopped"); },
+}
+```
+Important `mod_entry!` constraints:
+- Closures must be non-capturing (`fn()` / `fn(Player)`).
+- Never call `runtime::wait(...)` inside `on_tick` or `ModApi` callbacks.
+- `ModApi::register_key(vk: u32, cb: extern "C-unwind" fn()) -> bool`
+- `ModApi::register_command(name: &str, cb: extern "C-unwind" fn()) -> bool`
+- `ModApi::config_path() -> Option<PathBuf>` (`<LoaderDir>\a6config\<id>\config.toml`)
+- `ModLog::info(msg: &str)`
+
+### Model C: External Cargo Crate
+```toml
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+audacity6-sdk = { path = "C:/Path/To/Audacity6/crates/audacity6-sdk" }
+```
+Build with `cargo build --release`, rename `.dll` to `.asi`, and place in `mods\`.
+
+---
+
+## 2. `audacity6_sdk::prelude::*` API Reference
+
+### `Player` (`me: Player`)
+- `Player::me() -> Option<Player>`
+- `me.ped() -> Ped` (raw 16-byte handle for `natives::*`)
+- `me.pos() -> Vector3`, `me.forward() -> Vector3`, `me.pos_in_front(meters: f32) -> Vector3`
+- `me.teleport(pos: Vector3)`
+- `me.heal()` (200 HP + 100 stamina)
+- `me.set_god_mode(enabled: bool)`
+- `me.clear_wanted()`, `me.set_never_wanted(enabled: bool)`
+- `me.set_infinite_ammo(enabled: bool)`
+- `me.set_speed(multiplier: f32)`, `me.unlimited_stamina()`
+- `me.vehicle() -> Option<Vehicle>`, `me.repair_vehicle() -> bool`
+- `me.add_cash(amount: i64) -> Option<i64>` (live `CInventory` cash, hash `0x7C407083`, RVA `0x0A922BD8`)
+- `me.give_weapon_collection(collection_hash: u32, loadout_hash: u32)`
+- `me.set_ammo(ammo_type_hash: u32, count: i32)`
+- `me.set_model(model_key: ModelKey) -> bool` (64-bit GTA VI ModelKey)
+
+### `World`
+- `World::is_loading() -> bool`
+- `World::set_time(hour: i32, minute: i32)`
+- `World::set_time_scale(scale: f32)`
+- `World::explode(pos: Vector3)`
+- `World::spawn_vehicle(model_key: u64, pos: Vector3, heading: f32) -> Option<Vehicle>`
+- `World::spawn_ped(model_key: u64, pos: Vector3, heading: f32) -> Option<Ped>`
+- `World::spawn_pickup(pickup_hash: u32, pos: Vector3, amount: i32) -> Entity`
+- `World::nearby_peds(me: Player, radius: f32) -> Vec<Ped>` (up to 128 living peds via VOLUME + ITEMSET)
+
+### `Ui` & `Key`
+- `is_key_down(key: Key) -> bool`, `is_key_just_pressed(key: Key) -> bool` (150ms debounce, foreground PID checked)
+- `Key`: `Backspace`, `Tab`, `Enter`, `Shift`, `Ctrl`, `Alt`, `Escape`, `Space`, `Left/Up/Right/Down`, `A..Z`, `Num0..Num9`, `F1..F12`
+- `Ui::notify(text: &str)`, `Ui::log(text: &str)`
+- `Ui::draw_pill(text: &str)`
+- `Ui::draw_box(x, y, w, h, rgba: u32)` (normalized `0.0..1.0`, `0xRRGGBBAA`)
+- `Ui::draw_text(text, x, y, size, rgba, align)` (`align`: 0=left, 1=center, 2=right)
+- `Ui::load_texture(path) -> i32`, `Ui::draw_image(texture_id, x, y, w, h, opacity)`
+- `Ui::world_to_screen(pos: Vector3) -> Option<(f32, f32)>`
+- `Ui::draw_text_3d(pos: Vector3, text: &str, base_size: f32, rgba: u32) -> bool`
+
+### `Audio` (Windows `winmm.dll`) & `Nui` (HTML/CSS/JS Overlay)
+- `Audio::play_sfx(wav_path: &str) -> bool`
+- `Audio::play_music(path: &str, repeat: bool) -> bool`
+- `Audio::set_volume(percent: u32)` (`0..100`)
+- `Audio::stop_music()`
+- `Nui::open(html_path_or_url: &str)`, `Nui::send_message(data: Value)`, `Nui::set_focus(focused: bool)`, `Nui::close()`, `Nui::poll_callbacks() -> Vec<(String, Value)>` (pairs with `Start_NuiHost.bat`)
+
+---
+
+## 3. Natives (6,829), Hashes (37,722) & Voices (160,889)
+
+Three invocation styles:
+```rust
+natives::clock::set_clock_time(21, 30, 0, true);          // Rust module namespace
+audacity6_sdk::lua::SetClockTime(21, 30, 0, true);        // FiveM Lua PascalCase
+let ok: bool = runtime::invoke(0x622A_2E49_ED7C_4747, |args| {
+    runtime::push_arg(args, &model_key);
+});
+```
+- **6,829 translated natives** across 55 namespaces (`data/natives-data.js`, including 225 `AUDIO` natives).
+- **37,722 JOAAT-32 hashes** (`data/hashes-data.js`, including 213 Audio/Sound/Radio hashes). Compute JOAAT-32 in Rust via `joaat("...")` or `get_hash_key("...")`.
+- **160,889 voice & audio identifiers** (`mods/a6config/a6_vcpd/voice_names.txt`, bundled in `data/voices-data.js`) and **159 speech context lines** (`speech_candidates.txt`):
+```rust
+natives::audio::set_ambient_voice_name(ped, "a_m_m_aa_bigshot_beachpop_mixed_high_00_full_01");
+natives::audio::play_ped_ambient_speech_with_voice_native(
+    ped, "SUSPECT_SPOTTED", "lowline_police_vcpd_1_star", "SPEECH_PARAMS_FORCE_SHOUTED", false
+);
+```
+
+---
+
+## 4. Architecture, Offsets & 22 `AudacityHook.dll` Exports
+
+Workspace crates: `audacity6-types`, `audacity6-offsets`, `audacity6-runtime`, `audacity6-natives`, `audacity6-net`, `audacity6-client-hook`, `audacity6-modapi`, `audacity6-modloader`, `audacity6-sdk`.
+
+Verified `XBOX_SERIES_1_0_2_1` RVAs (`game_scarlett_master.exe`):
+- `script_hook.player_ped_id_tick`: `0x0450_4480`
+- `ui_prompts.movie_address_builder`: `0x062F_3388`, `string_assign`: `0x00EB_BA60`
+- `frame_rate.frame_us`: `0x098F_84AC`, `limiter_on`: `0x0745_3EC9`, `interval_table`: `0x061E_CE60`
+- `inventory.RVA_INVENTORY_MGR_PTR`: `0x0A92_2BD8` (Cash item hash `0x7C40_7083`)
+
+All 22 `AudacityHook.dll` exports:
+`scriptRegister`, `scriptUnregister`, `scriptWait`, `nativeInit`, `nativePush64`, `nativeCall`, `nativeExists`, `keyboardHandlerRegister`, `keyboardHandlerUnregister`, `blockGameInput`, `drawRect`, `drawText`, `createTexture`, `drawImage`, `showNotification`, `spawnObject`, `spawnVehicle`, `spawnPed`, `getGameVersion`, `getHookVersion`, `logLine`, `getGameBase`.
+
+---
+
+## 5. Multiplayer, OneSync & CFX API
+
+- Server: `ServerBackend::new()`, `ServerWorld::new(SyncConfig::default())`, `add_player`, `spawn_ped`, `spawn_vehicle`, `spawn_object`, `set_player_routing_bucket`, `request_ipl`, `activate_interior_entity_set`, `set_world_time`, `set_weather`, `step_sync(ms)`.
+- CFX: `register_command`, `execute_command`, `register_net_event`, `add_event_handler`, `trigger_client_event`, `trigger_server_event`, `global_state()`, `export_fn`, `get_export`.
+- Client `Net`: `Net::connect(addr, name, token)`, `Net::poll_and_sync(me)`, `Net::send_event(name, json!({...}))`, `Net::send_command(cmd)`, `Net::draw_nametags()`, `Net::remote_player_count()`, `Net::disconnect()`.
+- Transport: `audacity6-net` non-blocking UDP, BLAKE3 auth, rate limiting, ACE permissions, spatial Opus voice relay.
+
+---
+
+## 6. CLI & Key Environment Variables
+
+- `audacity6.exe run "<game_exe>" --execute [--console series-x|series-s]`
+- `audacity6.exe config` | `nv-profile` | `zip-logs`
+- `python Audacity6/tools/gen_rust_natives.py` (regenerate all 6,829 natives from `mods/SDK/inc/natives.h`)
+- Key env vars: `AUDACITY6_NO_MODS`, `AUDACITY6_RESOLUTION`, `AUDACITY6_FRAME_RATE`, `AUDACITY6_UPSCALER`, `AUDACITY6_FRAME_GENERATION`, `AUDACITY6_DSP_REVERB`, `AUDACITY6_SKIP_INTRO`, `AUDACITY6_PERF_OVERLAY`, `AUDACITY6_CONTROLS`, `AUDACITY6_LOG`, `AUDACITY6_TITLE_WATCHDOG`.

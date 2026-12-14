@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLI, Tools &amp; Environment Variables — Audacity6 Documentation</title>
+  <link rel="icon" type="image/png" href="assets/logo-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="tools" data-bar-title="AUDACITY6 DOCS — CLI, TOOLS &amp; ENV" data-bar-sub="audacity6.exe CLI, PowerShell Build Scripts, Native Codegen &amp; AUDACITY6_* Variables">
+  <div class="mobile-topbar">
+    <button id="mobileMenuBtn" class="menu-btn" aria-label="Open navigation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="brand-title" style="font-size:15px">CLI, TOOLS &amp; ENV VARS</span>
+  </div>
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <section class="hero">
+          <div>
+            <div class="hero-kicker">Audacity6 / Developer Workflow &amp; Operations</div>
+            <h1>CLI, Tools &amp; Environment Variables</h1>
+            <p>
+              Reference for <code>audacity6.exe</code> subcommands, Rust plugin scaffolding scripts, Python native/hash
+              generators, companion host utilities, and runtime <code>AUDACITY6_*</code> configuration flags.
+            </p>
+          </div>
+        </section>
+
+        <h2>Rust Modding &amp; Codegen Tools</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Command / Script</th><th>Location</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>.\new_script.ps1 &lt;name&gt;</code></td><td><code>Audacity6\</code></td><td>Scaffolds a new <code>.asi</code> Rust crate under <code>examples\&lt;name&gt;\</code>.</td></tr>
+              <tr><td><code>.\new_script.ps1 -Package &lt;name&gt;</code></td><td><code>Audacity6\</code></td><td>Scaffolds a managed <code>mod_entry!</code> crate with <code>mod.toml</code> for <code>a6modloader.dll</code>.</td></tr>
+              <tr><td><code>.\build_script.ps1 &lt;name&gt;</code></td><td><code>Audacity6\</code></td><td>Builds release binary and copies it to <code>mods\&lt;name&gt;.asi</code> or <code>mods\a6\&lt;name&gt;\</code>.</td></tr>
+              <tr><td><code>.\build_script.ps1 -Loader</code></td><td><code>Audacity6\</code></td><td>Compiles and deploys <code>audacity6-modloader</code> to <code>mods\a6modloader.dll</code>.</td></tr>
+              <tr><td><code>python tools/gen_rust_natives.py</code></td><td><code>Audacity6\</code></td><td>Regenerates all 6,829 Rust/Lua native bindings and <code>docs/natives/natives.json</code> from <code>mods/SDK/inc/natives.h</code>.</td></tr>
+              <tr><td><code>python tools/build_hash_dict.py</code></td><td><code>Audacity6\</code></td><td>Rebuilds <code>mods/hash_dictionary.tsv</code> from extracted symbol dictionaries.</td></tr>
+              <tr><td><code>Start_NuiHost.bat</code></td><td>Game root</td><td>Launches the HTML/CSS/JS NUI overlay bridge for <code>audacity6_sdk::Nui</code>.</td></tr>
+              <tr><td><code>Start_EventInspector.bat</code></td><td>Game root</td><td>Live event monitor writing session traces to <code>mods/EventInspector_Session.log</code>.</td></tr>
+              <tr><td><code>Start_ResourceManager.bat</code></td><td>Game root</td><td>Interactive resource manager UI for loaded scripts and server packages.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2><code>audacity6.exe</code> CLI Subcommands</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Command</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>audacity6.exe run "&lt;game_exe&gt;" --execute [--console series-x|series-s]</code></td><td>Launches GTA VI with optional <code>--stream-budget &lt;MB&gt;</code> and <code>--card-budget &lt;MB&gt;</code> memory caps.</td></tr>
+              <tr><td><code>audacity6.exe config</code></td><td>Prints active <code>AUDACITY6_GAME_DIR</code>, <code>AUDACITY6_CACHE_DIR</code>, and <code>AUDACITY6_DATA_DIR</code> paths.</td></tr>
+              <tr><td><code>audacity6.exe nv-profile [--mb 2048 | --remove]</code></td><td>Inspects or configures the NVIDIA shader heap driver profile (<code>0x001ABC0F</code>).</td></tr>
+              <tr><td><code>audacity6.exe zip-logs</code></td><td>Bundles <code>logs/</code>, <code>options.ini</code>, <code>controls.ini</code>, <code>crashes.log</code>, and pipeline lists into a shareable archive with profile paths masked.</td></tr>
+              <tr><td><code>audacity6.exe --lang &lt;TAG&gt; ...</code></td><td>Overrides display language (<code>auto</code>, <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, etc.) for that invocation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Key Environment Variables (<code>AUDACITY6_*</code>)</h2>
+        <p>
+          When launching via <code>audacity6.exe run</code> directly, shell variables are inherited automatically.
+          Filter the most commonly used variables below:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Variable</th><th>Values</th><th>Default</th><th>Effect</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>AUDACITY6_NO_MODS</code></td><td><code>0</code>, <code>1</code></td><td><code>0</code></td><td>Skips loading <code>.dll</code> and <code>.asi</code> plugins from <code>mods\</code> for clean crash triage.</td></tr>
+              <tr><td><code>AUDACITY6_RESOLUTION</code></td><td><code>4k</code>, <code>1440p</code>, <code>1080p</code>, <code>3440x1440</code>, <code>5120x1440</code></td><td>Title default</td><td>Sets startup output resolution including native ultrawide support on build 1.0.2.1.</td></tr>
+              <tr><td><code>AUDACITY6_FRAME_RATE</code></td><td><code>30</code>, <code>40</code>, <code>60</code>, <code>1..1000</code></td><td>Unset</td><td>Target frame-rate cap and minimum simulation step override.</td></tr>
+              <tr><td><code>AUDACITY6_UPSCALER</code></td><td><code>off</code>, <code>dlss</code>, <code>fsr</code>, <code>dittosr</code></td><td>Auto</td><td>Selects active upscaling backend (overrides <code>settings.ini</code>).</td></tr>
+              <tr><td><code>AUDACITY6_FRAME_GENERATION</code></td><td><code>off</code>, <code>2x</code>..<code>6x</code></td><td><code>off</code></td><td>Enables DLSS, FSR, MVFG, or DittoSR frame generation.</td></tr>
+              <tr><td><code>AUDACITY6_DSP_REVERB</code></td><td><code>0</code>, <code>1</code></td><td><code>1</code></td><td>Set <code>0</code> to bypass CPU convolution reverb when diagnosing audio stutter.</td></tr>
+              <tr><td><code>AUDACITY6_SKIP_INTRO</code></td><td><code>0</code>, <code>1</code></td><td><code>0</code></td><td>Skips the 4K 450-frame startup intro movie straight to the main menu.</td></tr>
+              <tr><td><code>AUDACITY6_PERF_OVERLAY</code></td><td><code>0</code>, <code>mini</code>, <code>1</code></td><td><code>off</code></td><td>Enables the performance counter panel at startup (toggle in-game with <kbd>F9</kbd>).</td></tr>
+              <tr><td><code>AUDACITY6_CONTROLS</code></td><td><code>auto</code>, <code>mnk</code>, <code>pad</code></td><td><code>auto</code></td><td>Controls Raw Input mouse capture and keyboard/gamepad mode switching.</td></tr>
+              <tr><td><code>AUDACITY6_LOG</code></td><td>Tracing filter</td><td><code>info</code></td><td>Tracing filter for <code>play.log</code> (e.g., <code>audacity6_loader=trace,info</code>).</td></tr>
+              <tr><td><code>AUDACITY6_TITLE_WATCHDOG</code></td><td><code>0</code></td><td>Unset</td><td>Disables the title's 30 s hang watchdog on build 1.0.2.1 during heavy debugging.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Hot-Reload &amp; Troubleshooting Checklist</h2>
+        <div class="callout success">
+          <div class="callout-title">Verifying a Mod Loader Deployment</div>
+          <p>
+            1. Confirm <code>mods\a6modloader.dll</code> sits beside <code>AudacityHook.dll</code>.<br>
+            2. Run <code>.\build_script.ps1 hello_mod</code> and start GTA VI.<br>
+            3. Check <code>mods\a6modloader.log</code> for <code>mods root ...</code> (must point to your real <code>mods\</code> folder, not <code>%TEMP%</code>) and <code>[hello_mod] loaded</code>.<br>
+            4. Press <kbd>Insert</kbd> in-game and confirm <code>stopped</code> followed by <code>loaded</code> in the log without restarting.<br>
+            5. Check <code>mods\AudacityHook.log</code> for <code>Ui::log(...)</code> output and <code>logs\play.log</code> for runtime diagnostics.
+          </p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer id="bottomBar" class="bottom-bar"></footer>
+  <script src="js/app.js"></script>
+</body>
+</html>
