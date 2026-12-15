@@ -12,6 +12,12 @@
     { id: "weapon", label: "Weapons", badge: "badge-amber" },
     { id: "prop", label: "Props & Pickups", badge: "badge-rose" },
     { id: "ui", label: "UI & HUD", badge: "badge-sky" },
+    { id: "anim", label: "Anim Dicts & Clips", badge: "badge-green" },
+    { id: "relgroup", label: "Relationship Groups", badge: "badge-amber" },
+    { id: "speech", label: "Speech Events", badge: "badge-rose" },
+    { id: "scenario", label: "Scenario Tags", badge: "badge-sky" },
+    { id: "crime", label: "Crimes", badge: "badge-amber" },
+    { id: "gamedata", label: "Game Data (XML)", badge: "badge-muted" },
     { id: "script", label: "Script & Engine", badge: "badge-muted" },
     { id: "other", label: "Other", badge: "badge-muted" },
   ];

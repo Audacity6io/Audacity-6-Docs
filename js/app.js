@@ -93,7 +93,7 @@
     const bar = document.getElementById("bottomBar");
     if (!bar) return;
     const title = document.body.dataset.barTitle || "AUDACITY6 DOCUMENTATION";
-    const sub = document.body.dataset.barSub || "GTA VI Rust Scripting, 6,829 Natives & 37,722 JOAAT Hashes";
+    const sub = document.body.dataset.barSub || "GTA VI Rust Scripting, 6,829 Natives & 133,839 JOAAT Hashes";
     bar.innerHTML = `
       <div class="bottom-bar-left">
         <span class="bottom-bar-stripe"></span>

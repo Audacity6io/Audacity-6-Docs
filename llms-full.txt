@@ -139,7 +139,7 @@ Build with `cargo build --release`, rename `.dll` to `.asi`, and place in `mods\
 
 ---
 
-## 3. Natives (6,829), Hashes (37,722) & Voices (160,889)
+## 3. Natives (6,829), Hashes (133,839) & Voices (160,889)
 
 Three invocation styles:
 ```rust
@@ -150,7 +150,7 @@ let ok: bool = runtime::invoke(0x622A_2E49_ED7C_4747, |args| {
 });
 ```
 - **6,829 translated natives** across 55 namespaces (`data/natives-data.js`, including 225 `AUDIO` natives).
-- **37,722 JOAAT-32 hashes** (`data/hashes-data.js`, including 213 Audio/Sound/Radio hashes). Compute JOAAT-32 in Rust via `joaat("...")` or `get_hash_key("...")`.
+- **133,839 JOAAT-32 hashes** (`data/hashes-data.js`, including 213 Audio/Sound/Radio hashes). Compute JOAAT-32 in Rust via `joaat("...")` or `get_hash_key("...")`.
 - **160,889 voice & audio identifiers** (`mods/a6config/a6_vcpd/voice_names.txt`, bundled in `data/voices-data.js`) and **159 speech context lines** (`speech_candidates.txt`):
 - **Police Animations (`animations.html` / `data/anims-police-data.js`)**: 135 curated dictionaries from `A6-VCPD/docs/anims-police.md` (commit `3b52ad3`) covering Arrest/Grapple, Police Radio, Flashlight, Surrender, Cop Searching, and ID/Plate/Document inspection. The full 52,417-dictionary index (`mods\a6config\a6_vcpd\anim_index.tsv`, 8.4 MB) stays local (excluded from Git as game data) and is regenerated after game updates via `python tools/voice_dict/anim_index.py`.
 ```rust

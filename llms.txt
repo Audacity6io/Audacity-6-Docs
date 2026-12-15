@@ -16,7 +16,7 @@
 - [Overview & Quickstart](index.html): 30-second setup (`new_script.ps1`, `build_script.ps1`, `Insert` hot-reload) and plugin model comparison (`plugin!`, `mod_entry!`, external Cargo crate).
 - [Rust SDK & Mod Loader](sdk.html): Complete `audacity6_sdk::prelude::*` reference (`Player`, `World`, `Ui`, `Key`, `Audio`, `Nui`, `ModApi`, `ModLog`, direct native calls).
 - [Native Reference (6,829 Natives)](natives.html): Interactive searchable reference for all 6,829 translated GTA VI natives across 55 namespaces (Rust, Lua PascalCase, C++, 64-bit native IDs, confidence tiers).
-- [Audio & Hash Dictionary (37,722 Hashes)](hashes.html): Searchable JOAAT-32 hash dictionary (including 213 Audio/Sound/Radio entries), live JOAAT-32 calculator, and 64-bit `ModelKey` / `audacity6_props.txt` format.
+- [Audio & Hash Dictionary (133,839 Hashes)](hashes.html): Searchable JOAAT-32 hash dictionary (including 213 Audio/Sound/Radio entries), live JOAAT-32 calculator, and 64-bit `ModelKey` / `audacity6_props.txt` format.
 - [Voices & Speech Reference (160,889 Voices)](voices.html): All 160,889 extracted voice & audio identifiers (`voice_names.txt`) plus 159 ambient speech context lines (`speech_candidates.txt`) with live JOAAT-32 hashes.
 - [Police Animations & Index (135 Curated / 52,417 Index)](animations.html): Curated police, arrest, radio, flashlight, surrender, and document animations from `anim.rpf` (`A6-VCPD/docs/anims-police.md`, commit `3b52ad3`) plus `tools/voice_dict/anim_index.py` for regenerating the local 8.4 MB `mods\a6config\a6_vcpd\anim_index.tsv`.
 - [Crates, Offsets & Hook ABI](architecture.html): Workspace crate architecture, verified `XBOX_SERIES_1_0_2_1` RVAs, and all 22 `AudacityHook.dll` C-ABI exports.
@@ -26,5 +26,5 @@
 
 ## Machine-Readable Data Bundles
 - [data/natives-data.js](data/natives-data.js): All 6,829 natives (`window.AUDACITY6_NATIVES` JSON array).
-- [data/hashes-data.js](data/hashes-data.js): All 37,722 JOAAT-32 hashes (`window.HASHES_DATA` JSON array).
+- [data/hashes-data.js](data/hashes-data.js): All 133,839 JOAAT-32 hashes (`window.HASHES_DATA` JSON array).
 - [data/voices-data.js](data/voices-data.js): All 160,889 voice names (`window.VOICES_DATA`) and 159 speech lines (`window.SPEECH_CANDIDATES`).

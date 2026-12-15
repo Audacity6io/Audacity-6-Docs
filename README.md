@@ -5,7 +5,7 @@
 <h1 align="center">Audacity6 Documentation</h1>
 
 <p align="center">
-  Official developer documentation for GTA VI Rust scripting (<code>.asi</code> plugins &amp; <code>a6modloader</code> packages), OneSync multiplayer servers, 6,829 translated natives, 37,722 JOAAT hashes, and 160,889 voice identifiers.
+  Official developer documentation for GTA VI Rust scripting (<code>.asi</code> plugins &amp; <code>a6modloader</code> packages), OneSync multiplayer servers, 6,829 translated natives, 133,839 JOAAT hashes, and 160,889 voice identifiers.
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 | **Overview & Quickstart** | [audacity6io.github.io/Audacity-6-Docs](https://audacity6io.github.io/Audacity-6-Docs/) | 30-second Rust setup (`new_script.ps1`, `build_script.ps1`), `Insert` hot-reload, `plugin!` vs `mod_entry!` |
 | **Rust SDK & Mod Loader** | [sdk.html](https://audacity6io.github.io/Audacity-6-Docs/sdk.html) | `Player`, `World`, `Ui`, `Key`, `Audio`, `Nui`, `ModApi`, `ModLog`, and native invocation |
 | **Native Reference** | [natives.html](https://audacity6io.github.io/Audacity-6-Docs/natives.html) | Searchable database of **6,829** translated GTA VI natives across **55** namespaces (Rust, Lua, C++) |
-| **Audio & Hash Dictionary** | [hashes.html](https://audacity6io.github.io/Audacity-6-Docs/hashes.html) | **37,722** resolved JOAAT-32 hashes (Audio, Ped, Vehicle, Weapon, Prop, UI) + live JOAAT-32 calculator |
+| **Audio & Hash Dictionary** | [hashes.html](https://audacity6io.github.io/Audacity-6-Docs/hashes.html) | **133,839** resolved JOAAT-32 hashes (Audio, Ped, Vehicle, Weapon, Prop, UI) + live JOAAT-32 calculator |
 | **Voices & Speech** | [voices.html](https://audacity6io.github.io/Audacity-6-Docs/voices.html) | **160,889** extracted voice identifiers (`voice_names.txt`) + **159** speech lines (`speech_candidates.txt`) |
 | **Police Animations** | [animations.html](https://audacity6io.github.io/Audacity-6-Docs/animations.html) | **135** curated police clip dictionaries from `anim.rpf` (`A6-VCPD` `3b52ad3`) + local `anim_index.py` guide |
 | **Crates, Offsets & ABI** | [architecture.html](https://audacity6io.github.io/Audacity-6-Docs/architecture.html) | Workspace crates, verified `XBOX_SERIES_1_0_2_1` RVAs, and all **22** `AudacityHook.dll` C-ABI exports |
@@ -40,7 +40,7 @@ Point Cursor, Claude Code, Antigravity, Windsurf, Codex, or ChatGPT directly at 
 
 - **Index & sitemap:** `https://audacity6io.github.io/Audacity-6-Docs/llms.txt`
 - **Full single-file SDK reference:** `https://audacity6io.github.io/Audacity-6-Docs/llms-full.txt`
-- **Raw data bundles:** `data/natives-data.js` (6,829 natives), `data/hashes-data.js` (37,722 hashes), `data/voices-data.js` (160,889 voices + 159 speech lines)
+- **Raw data bundles:** `data/natives-data.js` (6,829 natives), `data/hashes-data.js` (133,839 hashes), `data/voices-data.js` (160,889 voices + 159 speech lines)
 
 ---
 
